@@ -1,0 +1,30 @@
+{
+  "name": "period-check",
+  "version": "1.0.0",
+  "description": "Period Check",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": [
+    "Period Check"
+  ],
+  "author": "Islem",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^22.3.27",
+    "electron-builder": "^22.14.13",
+    "install": "^0.13.0"
+  },
+  "build": {
+    "appId": "Period Checkapp",
+    "productName": "Period Checkapp",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis"
+    }
+  }
+}

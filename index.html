@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸متتبع الدورة الشهرية 🌸 by Amir 🌸</title>
+
+<link rel="stylesheet" href="style.css">
+<style>
+@font-face {
+  font-family: 'Amiri';
+  src: url('lib/Amiri-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Amiri';
+  src: url('lib/Amiri-Regular.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+}
+</style>
+
+<script defer src="lib/chart.umd.min.js"></script>
+<script defer src="lib/fullcalendar.min.js"></script>
+<script defer src="lib/pdf.min.js"></script>
+<script defer src="lib/html2canvas.min.js"></script>
+<script defer src="lib/jspdf.umd.min.js"></script>
+<script defer src="script.js"></script>
+
+</head>
+
+<body>
+
+<!-- شاشة الترحيب (Onboarding) -->
+<div id="onboardingScreen" class="onboarding-screen hidden">
+
+<div class="onboarding-container">
+
+<h1>🌸 مرحباً بك</h1>
+<p>متتبع الدورة الشهرية الخاص بك</p>
+
+<div class="onboarding-content">
+
+<div class="onboarding-step active" id="step1">
+
+<h2>📝 لنبدأ</h2>
+<p>أخبرينا ببعض المعلومات لنساعدك بشكل أفضل</p>
+
+<label>أول يوم من آخر دورة:</label>
+<input type="date" id="onboardingLastPeriod">
+
+<label>طول الدورة (أيام):</label>
+<input type="number" id="onboardingCycleLength" value="28" min="20" max="40">
+
+<label>مدة الدورة (أيام):</label>
+<input type="number" id="onboardingDuration" value="5" min="2" max="10">
+
+<button onclick="completeOnboarding()" class="onboarding-btn">✓ ابدأي الآن</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- قفل التطبيق -->
+<div id="lockScreen" class="lock-screen hidden">
+
+<div class="lock-container">
+<h2>🔒 قفل التطبيق</h2>
+<p id="lockMessage">أدخلي رمز PIN الخاص بك</p>
+
+<div class="pin-display">
+<span id="pinDisplay" class="pin-dots"></span>
+</div>
+
+<div class="pin-buttons">
+<button onclick="addPin('1')">1</button>
+<button onclick="addPin('2')">2</button>
+<button onclick="addPin('3')">3</button>
+<button onclick="addPin('4')">4</button>
+<button onclick="addPin('5')">5</button>
+<button onclick="addPin('6')">6</button>
+<button onclick="addPin('7')">7</button>
+<button onclick="addPin('8')">8</button>
+<button onclick="addPin('9')">9</button>
+<button onclick="addPin('0')">0</button>
+<button onclick="deletePin()" class="delete-btn">← حذف</button>
+<button onclick="verifyPin()" class="verify-btn">✓ تأكيد</button>
+</div>
+
+</div>
+
+</div>
+
+<header>
+
+<h1>🌸متتبع الدورة الشهرية 🌸نسرين 🌸</h1>
+
+<div class="header-controls">
+
+<button id="darkMode" title="وضع مظلم">🌙</button>
+
+<button id="lockBtn" title="إعدادات القفل" onclick="toggleLockSettings()">🔒</button>
+
+<div id="lockSettings" class="lock-settings hidden">
+<h3>⚙️ إعدادات القفل</h3>
+<label>
+<input type="checkbox" id="enableLock"> تفعيل قفل الكود
+</label>
+<label>رمز PIN (4 أرقام):</label>
+<input type="password" id="pinInput" placeholder="أدخلي 4 أرقام" maxlength="4">
+<button onclick="setupPin()">🔐 حفظ</button>
+<p id="lockStatus"></p>
+</div>
+
+</div>
+
+</header>
+
+<nav class="main-nav" id="mainNav">
+<a href="#" onclick="smoothScroll('dashboard');return false;">🏠 الرئيسية</a>
+<a href="#" onclick="smoothScroll('calendar');return false;">📅 التقويم</a>
+<a href="#" onclick="smoothScroll('statisticsSection');return false;">📊 الإحصائيات</a>
+<a href="#" onclick="smoothScroll('labSection');return false;">🔬 الفحوصات</a>
+<a href="#" onclick="smoothScroll('chatbotToggle');setTimeout(toggleChatbot,300);return false;">💬 المساعد</a>
+</nav>
+
+<section class="dashboard" id="dashboard">
+
+<div class="card mood-card">
+
+<h3>📍 شعوري اليوم</h3>
+
+<div class="mood-tracker">
+
+<button class="mood-btn" id="moodGood" onclick="setMood('good')" title="جيد">😊 جيد</button>
+
+<button class="mood-btn" id="moodNormal" onclick="setMood('normal')" title="عادي">😐 عادي</button>
+
+<button class="mood-btn" id="moodBad" onclick="setMood('bad')" title="سيئ">😣 سيئ</button>
+
+</div>
+
+<p id="moodStatus" style="font-size: 12px; margin-top: 10px; color: #666;"></p>
+
+</div>
+
+<div class="card">
+
+<label>أول يوم من آخر دورة</label>
+<input type="date" id="lastPeriod">
+
+<label>طول الدورة</label>
+<input type="number" id="cycleLength" value="28">
+
+<label>مدة الدورة</label>
+<input type="number" id="periodDuration" value="5">
+
+<button onclick="analyze()">تحليل الدورة</button>
+
+</div>
+
+<div class="card results">
+
+<p>الدورة القادمة: <span id="next"></span></p>
+<p>يوم الإباضة: <span id="ovulation"></span></p>
+<p>فترة الخصوبة: <span id="fertile"></span></p>
+<p>اليوم الحالي من الدورة: <span id="cycleDay"></span></p>
+
+</div>
+
+<div class="card advice">
+
+<h3>💡 نصائح وإرشادات</h3>
+<p id="adviceText"></p>
+
+</div>
+
+</section>
+
+<div id="calendar"></div>
+
+<section class="charts" id="chartsSection">
+
+<canvas id="cycleChart"></canvas>
+<canvas id="fertilityChart"></canvas>
+
+</section>
+
+<section class="statistics-section" id="statisticsSection">
+
+<h2>📊 الإحصائيات</h2>
+
+<div class="statistics-container">
+
+<div class="stat-card">
+<h3>📈 متوسط مدة الدورة</h3>
+<div class="stat-value" id="avgDuration">-</div>
+<p class="stat-label">أيام</p>
+<canvas id="durationChart"></canvas>
+</div>
+
+<div class="stat-card">
+<h3>📅 متوسط يوم بين الدورات</h3>
+<div class="stat-value" id="avgCycle">-</div>
+<p class="stat-label">يوم</p>
+<canvas id="cycleIntervalChart"></canvas>
+</div>
+
+<div class="stat-card">
+<h3>📊 عدد الدورات المسجلة</h3>
+<div class="stat-value" id="cycleCount">-</div>
+<p class="stat-label">دورة</p>
+</div>
+
+<div class="stat-card">
+<h3>⏱️ أطول دورة</h3>
+<div class="stat-value" id="maxCycle">-</div>
+<p class="stat-label">يوم</p>
+</div>
+
+<div class="stat-card">
+<h3>⏱️ أقصر دورة</h3>
+<div class="stat-value" id="minCycle">-</div>
+<p class="stat-label">يوم</p>
+</div>
+
+<div class="stat-card">
+<h3>📋 اتجاه الدورة</h3>
+<div class="stat-trend" id="cycleTrend">-</div>
+</div>
+
+<button onclick="resetStatistics()" class="reset-btn">🔄 إعادة تعيين الإحصائيات</button>
+
+<div class="data-actions">
+<button onclick="generatePdfReport()" class="pdf-btn">📄 تقرير PDF</button>
+</div>
+
+</div>
+
+</section>
+
+<section class="history-section">
+<h2>📋 سجل الدورات</h2>
+<div class="history-container">
+<div id="cycleHistoryList"></div>
+</div>
+</section>
+
+<section class="symptoms-section">
+
+<h2>📝 تسجيل الأعراض اليومية</h2>
+
+<div class="symptoms-container">
+
+<div class="symptoms-date">
+<label>اختر التاريخ:</label>
+<input type="date" id="symptomDate">
+</div>
+
+<div class="symptoms-grid">
+
+<label class="symptom-checkbox">
+<input type="checkbox" class="symptom" value="ألم"> ألم
+</label>
+
+<label class="symptom-checkbox">
+<input type="checkbox" class="symptom" value="صداع"> صداع
+</label>
+
+<label class="symptom-checkbox">
+<input type="checkbox" class="symptom" value="إرهاق"> إرهاق
+</label>
+
+<label class="symptom-checkbox">
+<input type="checkbox" class="symptom" value="تقلب مزاج"> تقلب مزاج
+</label>
+
+<label class="symptom-checkbox">
+<input type="checkbox" class="symptom" value="قلق"> قلق
+</label>
+
+<label class="symptom-checkbox">
+<input type="checkbox" class="symptom" value="اكتئاب"> اكتئاب
+</label>
+
+<label class="symptom-checkbox">
+<input type="checkbox" class="symptom" value="إفرازات"> إفرازات
+</label>
+
+<label class="symptom-checkbox">
+<input type="checkbox" class="symptom" value="نشاط جنسي"> نشاط جنسي
+</label>
+
+<label class="symptom-checkbox">
+<input type="checkbox" class="symptom" value="حب شباب"> حب شباب
+</label>
+
+<label class="symptom-checkbox">
+<input type="checkbox" class="symptom" value="انتفاخ"> انتفاخ
+</label>
+
+<label class="symptom-checkbox">
+<input type="checkbox" class="symptom" value="غثيان"> غثيان
+</label>
+
+<label class="symptom-checkbox">
+<input type="checkbox" class="symptom" value="إمساك"> إمساك
+</label>
+
+</div>
+
+<button onclick="saveSymptoms()">💾 حفظ الأعراض</button>
+
+<div id="symptomsList" class="symptoms-list"></div>
+
+</div>
+
+</section>
+
+<section class="notes-section">
+<h2>📝 ملاحظاتي اليومية</h2>
+<div class="notes-container">
+<label>اختر التاريخ:</label>
+<input type="date" id="noteDate">
+<textarea id="noteText" placeholder="اكتبي ملاحظاتك هنا..." rows="4"></textarea>
+<button onclick="saveNote()">💾 حفظ الملاحظة</button>
+<div id="notesList" class="notes-list"></div>
+</div>
+</section>
+
+<section class="alerts-section">
+
+<h2>🔔 التنبيهات والتذكيرات</h2>
+
+<div class="alerts-container">
+
+<label>
+<input type="checkbox" id="periodAlert"> 📅 إشعارات قبل موعد الدورة بـ 3 أيام
+</label>
+
+<label>
+<input type="checkbox" id="ovulationAlert"> 🥚 تنبيهات أيام التبويض
+</label>
+
+<label>
+<input type="checkbox" id="waterReminder"> 💧 تذكير شرب الماء (كل ساعتين)
+</label>
+
+<label>
+<input type="checkbox" id="exerciseReminder"> 🏃‍♀️ تذكير النشاط البدني
+</label>
+
+<button onclick="enableNotifications()">✅ تفعيل التنبيهات</button>
+
+<div id="alertsList"></div>
+
+</div>
+
+</section>
+
+<section class="health-tips-section">
+
+<h2>🤖 نصائح ومحتوى صحي</h2>
+
+<div class="tips-container">
+
+<div class="tip-card">
+<h3>ℹ️ معلومات عن الدورة</h3>
+<p>الدورة الشهرية عملية طبيعية تحدث كل 28 يومًا تقريبًا. تتكون من 4 مراحل مختلفة، كل منها لها خصائصها الفيزيولوجية والنفسية.</p>
+</div>
+
+<div class="tip-card">
+<h3>🔬 معلومات عن الهرمونات</h3>
+<p>الهرمونات الأنثوية (الإستروجين والبروجسترون) تتحكم بالدورة الشهرية. فهم هذه الهرمونات يساعدك على فهم أعراضك بشكل أفضل.</p>
+</div>
+
+<div class="tip-card">
+<h3>🤰 معلومات عن الحمل</h3>
+<p>إذا كنتِ تخططين للحمل، فترة الخصوبة (قبل الإباضة بـ 5 أيام وفي يوم الإباضة) هي أفضل أوقات الحمل.</p>
+</div>
+
+<div class="tip-card">
+<h3>🥗 نصائح غذائية</h3>
+<p>خلال فترة الحيض: تناول الأطعمة الغنية بالحديد. في باقي الدورة: حافظ على توازن غذائي مع الماء والمعادن.</p>
+</div>
+
+<div class="tip-card">
+<h3>🧘‍♀️ نصائح نمط الحياة</h3>
+<p>مارسي تمارين خفيفة في أيام الحيض، وزيدي الشدة في الأسبوع الثاني. الراحة والاسترخاء مهمان جدًا.</p>
+</div>
+
+<div class="tip-card">
+<h3>😴 أهمية النوم</h3>
+<p>احصلي على 7-9 ساعات نوم منتظمة. النوم الجيد يساعد على تنظيم الهرمونات والمزاج.</p>
+</div>
+
+</div>
+
+</section>
+
+<!-- ===== قسم تحليل الفحوصات الطبية ===== -->
+<section class="lab-section" id="labSection">
+<h2>📋 تحليل الفحوصات الطبية</h2>
+<div class="lab-container">
+<div class="lab-tabs">
+<button class="lab-tab active" onclick="switchLabTab('text',this)">📝 نص</button>
+<button class="lab-tab" onclick="switchLabTab('image',this)">📸 صورة</button>
+</div>
+
+<div id="labTextMode" class="lab-mode">
+<label>الصقي نتائج الفحص هنا:</label>
+<textarea id="labTextInput" rows="8" placeholder="مثال: الصقي نتائج الفحص هنا">
+hémoglobine: 12.5 g/dL (normale 12-16)
+glycémie à jeun: 1.10 g/L (normale 0.70-1.10)
+fer sérique: 45 µg/dL (normale 50-170)</textarea>
+<button onclick="analyzeLabText()" class="lab-analyze-btn">🔬 تحليل</button>
+<div id="labTextResult" class="lab-result hidden"></div>
+</div>
+
+<div id="labImageMode" class="lab-mode hidden">
+<label>حمّلي صورة أو PDF نتائج الفحص:</label>
+<input type="file" id="labImageInput" accept="image/*,application/pdf" multiple>
+<div id="labImagePreview" class="lab-image-preview hidden"></div>
+<button onclick="analyzeLabImage()" class="lab-analyze-btn" id="labImageAnalyzeBtn">🔬 تحليل الصورة</button>
+<div id="labImageResult" class="lab-result hidden"></div>
+</div>
+
+<div class="lab-api-config">
+<details>
+<summary>🔑 إعدادات API</summary>
+<label>مفتاح API:</label>
+<input type="password" id="labApiKey" placeholder="sk-...">
+<label>رابط API:</label>
+<input type="text" id="labApiEndpoint" placeholder="https://api.groq.com/openai/v1/chat/completions">
+<button onclick="saveLabApiConfig()">💾 حفظ</button>
+<p id="labApiStatus"></p>
+</details>
+</div>
+</div>
+</section>
+
+<!-- ===== قسم التحليل والارتباطات ===== -->
+<section class="correlations-section" id="correlationsSection">
+<h2>🔍 التحليل والارتباطات الذكية</h2>
+<div class="correlations-container" id="correlationsContainer">
+<p class="correlations-placeholder">سجّلي بعض الأعراض والمزاج لبدء التحليل</p>
+</div>
+</section>
+
+<!-- ===== الشات بوت ===== -->
+<div id="chatbotSection">
+<div id="chatbotSettings" class="chatbot-settings hidden">
+<h3>⚙️ إعدادات المساعد</h3>
+<label>رابط API:</label>
+<input type="text" id="apiEndpoint" placeholder="https://api.openai.com/v1/chat/completions">
+<label>مفتاح API:</label>
+<input type="password" id="apiKey" placeholder="sk-...">
+<label>الموديل:</label>
+<input type="text" id="apiModel" placeholder="gpt-4o-mini">
+<button onclick="saveChatbotSettings()">💾 حفظ الإعدادات</button>
+<p id="chatbotSettingsStatus"></p>
+</div>
+
+<button id="chatbotToggle" class="chatbot-toggle-btn" onclick="toggleChatbot()">💬 المساعد</button>
+
+<div id="chatbotPanel" class="chatbot-panel hidden">
+<div class="chatbot-header">
+<span>🤖 المساعد الصحي</span>
+<div class="chatbot-header-controls">
+<button id="speakerToggle" class="speaker-btn" onclick="toggleAutoSpeak()" title="قراءة الردود">🔇</button>
+<button class="chatbot-settings-btn" onclick="toggleChatbotSettings()" title="الإعدادات">⚙️</button>
+<button class="chatbot-close-btn" onclick="toggleChatbot()">✕</button>
+</div>
+</div>
+<div id="chatbotMessages" class="chatbot-messages">
+<div class="chatbot-msg bot">
+مرحباً! أنا مساعدك الصحي. يمكنك سؤالي عن الدورة الشهرية، الأعراض، أو أي استفسار صحي. أكتبي سؤالك بالعربية أو الفرنسية 💕
+</div>
+</div>
+<div class="chatbot-actions" id="chatbotActions">
+<button onclick="sendQuickQuestion('ما هي مراحل الدورة الشهرية؟')">مراحل الدورة</button>
+<button onclick="sendQuickQuestion('ما هي أعراض فترة التبويض؟')">أعراض التبويض</button>
+<button onclick="sendQuickQuestion('Comment soulager les douleurs des règles ?')">Douleurs règles</button>
+<button onclick="sendQuickQuestion('Quels sont les signes de grossesse ?')">Signes grossesse</button>
+</div>
+<div class="chatbot-input-area">
+<input type="text" id="chatbotInput" placeholder="اكتبي سؤالك هنا..." onkeydown="if(event.key==='Enter') sendMessage()">
+<button id="micBtn" class="mic-btn" onclick="toggleMic()" title="تسجيل صوتي">🎤</button>
+<button onclick="sendMessage()">➤</button>
+</div>
+<div id="micStatus" class="mic-status hidden">🎤 جاري التسجيل...</div>
+</div>
+</div>
+
+</body>
+</html>
